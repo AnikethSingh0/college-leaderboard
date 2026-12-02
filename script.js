@@ -1,3 +1,5 @@
+// Put your CSV in the same folder as index.html. Change the name here if yours differs.
+const CSV_FILES = ["students (1).csv", "student(1).csv", "students.csv", "students__1_.csv"];
 const PAGE_SIZE = 25;
 const MAX_SCORE = 500; // used only to scale the little progress bars
 const $ = (id) => document.getElementById(id);
@@ -127,17 +129,37 @@ function parseCSV(text) {
 const toNum = (x) => { const n = parseFloat(x); return isNaN(n) ? null : n; };
 const titleCase = (s) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 
-$("csvInput").addEventListener("change", async (e) => {
-  const file = e.target.files[0]; if (!file) return;
-  const [head, ...body] = parseCSV(await file.text());
+function csvToRows(text) {
+  const [head, ...body] = parseCSV(text);
+  head[0] = head[0].replace(/^\uFEFF/, "");
   const ix = (n) => head.indexOf(n);
-  const rows = body.filter((r) => r.length > 5).map((r) => {
+  return body.filter((r) => r.length > 5).map((r) => {
     const a1 = r[ix("assessment1")].split("|").map((x) => toNum(x.trim()));
     const a2 = r[ix("assessment2")].split("|").map((x) => toNum(x.trim())).slice(0, 2);
     return [r[ix("roll_no")], titleCase(r[ix("name")]), r[ix("branch")], [...a1, ...a2], toNum(r[ix("total_assessment")])];
   });
-  load(rows);
+}
+
+$("csvInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  $("notice").hidden = true;
+  load(csvToRows(await file.text()));
 });
+
+/* ---------- Auto-load the CSV that sits in the same folder ---------- */
+async function loadFromFolder() {
+  for (const name of CSV_FILES) {
+    try {
+      const res = await fetch(encodeURI(name));
+      if (res.ok) return load(csvToRows(await res.text()));
+    } catch (_) { /* try next name */ }
+  }
+  const n = $("notice");
+  n.hidden = false;
+  n.innerHTML = `Couldn't read <b>${CSV_FILES[0]}</b>. Browsers block file loading when you double-click the HTML —
+    run a local server in this folder (<code>python -m http.server</code>, then open <code>localhost:8000</code>),
+    or use <b>Load CSV</b> above.`;
+}
 
 /* ---------- Events ---------- */
 ["search", "branch", "onlyActive"].forEach((id) => $(id).addEventListener("input", () => { page = 1; renderTable(); }));
@@ -150,4 +172,4 @@ const root = document.documentElement;
 root.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 $("themeBtn").addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; });
 
-load(STUDENTS);
+loadFromFolder();
