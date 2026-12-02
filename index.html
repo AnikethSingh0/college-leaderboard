@@ -2,88 +2,59 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GLBITM Student Leaderboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>College Leaderboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<header class="nav">
-  <a class="brand" href="#home"><img src="logo.png" alt="" onerror="this.remove()"><span>GL BAJAJ INSTITUTE OF TECHNOLOGY &amp; MANAGEMENT</span></a>
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#board" data-tab="ALL">Overall Leaderboard</a>
-    <a href="#board" data-tab="BRANCH">Branch Leaderboard</a>
-    <a href="#analytics">Analytics</a>
-    <a href="#rank">Check My Rank</a>
-  </nav>
-  <label class="search"><input id="hq" placeholder="Search Student" autocomplete="off"><kbd>Ctrl K</kbd></label>
+<header class="hero">
+  <div class="wrap hero-top">
+    <div>
+      <p class="eyebrow">Assessment Rankings</p>
+      <h1>College Leaderboard</h1>
+    </div>
+    <div class="hero-actions">
+      <label class="btn ghost" title="Load your own CSV">⬆ Load CSV<input type="file" id="csvInput" accept=".csv" hidden></label>
+      <button class="btn ghost" id="themeBtn" aria-label="Toggle theme">◐</button>
+    </div>
+  </div>
+  <div class="wrap stats" id="stats"></div>
+  <div class="wrap podium" id="podium"></div>
 </header>
 
-<main>
-  <section id="home" class="wrap hero">
-    <h1>Excellence Recognized. Benchmarking GLBITM’s Top Innovators &amp; Achievers.</h1>
-    <p class="sub">Real-time performance tracking across all engineering &amp; management branches.</p>
-    <div class="cta"><a class="btn gold" href="#board">Explore Leaderboard</a><a class="btn ghost" href="#rank">Find My Position</a></div>
-    <div class="metrics" id="metrics"></div>
+<main class="wrap">
+  <section class="toolbar">
+    <input id="search" type="search" placeholder="Search name or roll no…">
+    <select id="branch"></select>
+    <select id="metric">
+      <option value="sum">Rank by: Total of 5</option>
+      <option value="avg">Rank by: Average</option>
+      <option value="csv">Rank by: CSV total</option>
+    </select>
+    <label class="check"><input type="checkbox" id="onlyActive" checked> Hide no-attempt</label>
   </section>
 
-  <section id="board" class="wrap">
-    <div class="tabs" id="tabs" role="tablist"></div>
-    <div class="ctrl">
-      <input id="q" placeholder="Search by name or roll number" autocomplete="off">
-      <select id="yr" aria-label="Academic year">
-        <option value="">All years</option><option value="1">1st Year</option><option value="2">2nd Year</option><option value="3">3rd Year</option><option value="4">4th Year</option>
-      </select>
-    </div>
-    <div class="podium" id="podium"></div>
-    <div class="tw">
-      <table>
-        <thead><tr><th>Rank</th><th>Student</th><th>Branch &amp; Year</th><th class="bd">Assessments</th><th>Profiles</th><th>Score</th><th></th></tr></thead>
-        <tbody id="tb"></tbody>
-      </table>
-    </div>
-    <div class="more"><span id="count"></span><button id="more" class="btn ghost">Show more</button></div>
-  </section>
+  <div class="card table-card">
+    <table>
+      <thead>
+        <tr><th>Rank</th><th>Student</th><th>Branch</th>
+          <th class="num">A1</th><th class="num">A2</th><th class="num">A3</th><th class="num">A4</th><th class="num">A5</th>
+          <th class="num">Score</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
 
-  <section id="analytics" class="wrap">
-    <h2>Branch analytics</h2>
-    <div class="grid2">
-      <div class="glass"><h3>Average assessment score by branch</h3><div id="anB"></div></div>
-      <div class="glass"><h3>Training status</h3><div id="anS"></div></div>
-    </div>
-    <p class="note">Ranking uses the total assessment score only (3 tests × 500 marks = 1500). Students with the same score share a rank. Coding stats on profile cards are fetched live from LeetCode and Codeforces.</p>
-  </section>
-
-  <section id="rank" class="wrap">
-    <h2>Where do I stand?</h2>
-    <form id="meForm" class="ctrl">
-      <input id="me" inputmode="numeric" placeholder="Enter your roll number" autocomplete="off">
-      <button class="btn gold" type="submit">Check my rank</button>
-    </form>
-    <div id="meOut"></div>
-  </section>
+  <nav class="pager">
+    <button class="btn" id="prev">← Prev</button>
+    <span id="pageInfo"></span>
+    <button class="btn" id="next">Next →</button>
+  </nav>
 </main>
 
-<footer class="wrap foot">
-  <span>GL Bajaj Institute of Technology &amp; Management</span>
-  <label class="btn ghost sm">Load another CSV<input type="file" id="file2" accept=".csv" hidden></label>
-</footer>
-
-<dialog id="dlg"><button class="x" id="x" aria-label="Close">✕</button><div id="dc"></div></dialog>
-
-<div id="loader" class="loader" hidden>
-  <div class="glass">
-    <h2>Load student data</h2>
-    <p>Choose <b>students.csv</b> to build the leaderboard. Everything stays in your browser.</p>
-    <label class="btn gold">Choose CSV file<input type="file" id="file" accept=".csv" hidden></label>
-    <p id="err" class="err"></p>
-  </div>
-</div>
-
+<script src="data.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
